@@ -55,14 +55,13 @@ bool isPalindrome(int x) {
 bool checkArmstrong(int num){
     int res = 0 ;
     int x = num ;
+    int cnt = (int)(log10(num) + 1) ;
     while(x != 0){
-        int k = num % 10 ;
-        if(res > INT_MAX/10 || (res == INT_MAX/10 && k > 7)) return false ;
-        if(res < INT_MIN/10 || (res == INT_MIN/10 && k < -8)) return false ;
-        res += pow(k,3) ;
-        num = num / 10 ;
+        int k = x % 10 ;
+        res += pow(k,cnt) ;
+        x = x / 10 ;
     }
-    return (x == num) ;
+    return (num == res) ;
 }
 
 //print all divisors
@@ -90,6 +89,12 @@ bool checkPrimeNum(int num){
     //solution 2 - TC : O(sqrt(n))
     for(int i = 2; i < sqrt(num); i++){
         if(num % i == 0) return false ;
+    }
+    //solutin 3 - more efficient- TC: O(sqrt(n))
+    if(num == 2 || num == 3) return true ;
+    if(num % 2 == 0 || num % 3 == 0) return false ;
+    for(int i = 5; i * i <= num; i+=6){
+        if(num%i == 0 || num%(i+2) == 0) return false ;
     }
     return true ;
 }
@@ -135,7 +140,101 @@ int lcm2(int num1, int num2){
     return num/gcd ;
 }
 
-//
+// trailing zeros in factorial
+// brute force approach: TC : O(N)
+int trailingZerosFactorial(int num){
+    int fact = 1 ;
+    for(int i = 2; i <= num; i++){
+        fact *= i ;
+    }
+    int count = 0 ;
+    while(fact%10 == 0){
+        fact /= 10 ;
+        count++ ;
+    }
+    return count ;
+}
+
+//optimized approach: TC : O(log5(n))
+int trailingZerosFactorialOpt(int num){
+    int count = 0 ;
+    for(int i = 5; i <= num; i *= 5){
+        count += (num/i) ;
+    }
+    return count ;
+}
+
+//give prime factors for a given number
+// brute force approach: TC: O(N)
+vector<int> primeFactors(int n){
+    vector<int> arr ;
+    for(int i = 2; i <= n; i++){
+        while(n % i == 0 && n > 0){
+            arr.push_back(i) ;
+            n /= i ;
+        }
+    }
+    return arr ;
+}
+
+// optimized approach: TC: O(sqrt(N))
+vector<int> primeFactorsOpt(int n){
+    vector<int> arr ;
+    while(n % 2 == 0){
+        arr.push_back(2);
+        n /= 2 ;
+    }
+    while(n % 3 == 0){
+        arr.push_back(3);
+        n /= 3 ;
+    }
+    for(int i = 5; i*i <= n; i+=6){
+        while(n % i == 0){
+            arr.push_back(i) ;
+            n /= i ;
+        }
+        while(n % (i+2) == 0){
+            arr.push_back(i+2) ;
+            n /= i+2 ;
+        }
+    }
+    if(n > 3){
+        arr.push_back(n);
+    }
+
+    return arr; 
+}
+
+//all the divisors of a number
+//optimized approach : TC: O(sqrt(N))
+vector<int> allDivisors(int num){
+    vector<int> arr ;
+    for(int i = 1; i * i <= num; i++){
+        if(num % i == 0){
+            arr.push_back(i) ;
+            if (i != num / i) arr.push_back(num / i);
+        }
+    }
+    sort(arr.begin(), arr.end());
+    return arr ;
+}
+
+//sieve of eratosthene - count prime
+int countPrime(int n){
+    vector<bool> prime(n+1, true) ;
+    for(int i = 2; i*i <= n; i++){
+        if(prime[i]){
+            for(int j = i*i; j <= n; j++){
+                prime[j] = false ;
+            }
+        }
+    }
+    int count = 0 ;
+    for(bool i : prime){
+        if(i) count++ ;
+    }
+    return count ;
+}
 
 int main() {
     int num = 1461 ;
